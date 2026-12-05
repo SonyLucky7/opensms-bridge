@@ -43,13 +43,16 @@ jobs:
         run: chmod +x gradlew
 
       - name: Decode optional release keystore
-        if: ${{ secrets.OSB_KEYSTORE_BASE64 != '' }}
         working-directory: android-app
         env:
           OSB_KEYSTORE_BASE64: ${{ secrets.OSB_KEYSTORE_BASE64 }}
         run: |
-          echo "$OSB_KEYSTORE_BASE64" | base64 --decode > release.jks
-          echo "OSB_KEYSTORE_PATH=$(pwd)/release.jks" >> "$GITHUB_ENV"
+          if [ -n "$OSB_KEYSTORE_BASE64" ]; then
+            echo "$OSB_KEYSTORE_BASE64" | base64 --decode > release.jks
+            echo "OSB_KEYSTORE_PATH=$(pwd)/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "No release keystore secret configured; building with default signing config."
+          fi
 
       - name: Build release APK
         working-directory: android-app
