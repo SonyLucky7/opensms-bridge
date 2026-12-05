@@ -1,6 +1,4 @@
-/*
-  Cloudflare Pages security & caching headers
-*/
+# Cloudflare Static Assets security & caching headers
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
