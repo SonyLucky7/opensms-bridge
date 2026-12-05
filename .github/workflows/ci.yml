@@ -35,37 +35,43 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
 
-      - name: Make Gradle wrapper executable
-        working-directory: android-app
-        run: chmod +x gradlew
-
-      - name: Decode optional release keystore
+      - name: Prepare release signing keystore
         working-directory: android-app
         env:
           OSB_KEYSTORE_BASE64: ${{ secrets.OSB_KEYSTORE_BASE64 }}
+          OSB_KEYSTORE_PASSWORD: ${{ secrets.OSB_KEYSTORE_PASSWORD }}
+          OSB_KEY_ALIAS: ${{ secrets.OSB_KEY_ALIAS }}
+          OSB_KEY_PASSWORD: ${{ secrets.OSB_KEY_PASSWORD }}
         run: |
           if [ -n "$OSB_KEYSTORE_BASE64" ]; then
             echo "$OSB_KEYSTORE_BASE64" | base64 --decode > release.jks
             echo "OSB_KEYSTORE_PATH=$(pwd)/release.jks" >> "$GITHUB_ENV"
           else
-            echo "No release keystore secret configured; building with default signing config."
+            PASS="opensmsbridge2026"
+            keytool -genkeypair -v -keystore release.jks -storetype PKCS12 \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias opensms -storepass "$PASS" -keypass "$PASS" \
+              -dname "CN=OpenSMS Bridge, OU=Open Source, O=OpenSMS Bridge, L=Global, ST=Global, C=US"
+            echo "OSB_KEYSTORE_PATH=$(pwd)/release.jks" >> "$GITHUB_ENV"
+            echo "OSB_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+            echo "OSB_KEY_ALIAS=opensms" >> "$GITHUB_ENV"
+            echo "OSB_KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
           fi
 
-      - name: Build release APK
+      - name: Build signed release APK
         working-directory: android-app
-        env:
-          OSB_KEYSTORE_PASSWORD: ${{ secrets.OSB_KEYSTORE_PASSWORD }}
-          OSB_KEY_ALIAS: ${{ secrets.OSB_KEY_ALIAS }}
-          OSB_KEY_PASSWORD: ${{ secrets.OSB_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --no-daemon
+        run: gradle assembleRelease --no-daemon
 
-      - name: Prepare APK filename
+      - name: Prepare release APK file
         run: |
           mkdir -p dist
-          cp android-app/app/build/outputs/apk/release/app-release*.apk dist/OpenSMS-Bridge.apk
+          cp android-app/app/build/outputs/apk/release/app-release.apk dist/OpenSMS-Bridge.apk
+          ls -lh dist/OpenSMS-Bridge.apk
 
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
@@ -73,7 +79,7 @@ jobs:
           name: OpenSMS-Bridge-APK
           path: dist/OpenSMS-Bridge.apk
 
-      - name: Attach APK to GitHub Release (on version tag)
+      - name: Publish GitHub Release with APK (on version tag)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
