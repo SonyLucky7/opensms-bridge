@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenSMS Bridge | Free Self-Hosted Android SMS Gateway</title>
+  <meta name="description" content="Turn any Android phone into a free, self-hosted dual-SIM SMS gateway with a zero-dependency Node.js REST API and web dashboard. Open-source under MIT." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Single-Line Navigation -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <img class="brand-mark" src="./favicon.svg" alt="OpenSMS Bridge logo" width="30" height="30" />
+        <span>OpenSMS Bridge</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#features">Features</a>
+        <a href="#api">REST API</a>
+        <a href="#deploy">Quickstart</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="https://github.com/SonyLucky7/opensms-bridge" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/SonyLucky7/opensms-bridge/releases/download/v1.0.0/OpenSMS-Bridge.apk">Download APK</a>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Section 1: Asymmetric Split Hero (Eyebrow #1) -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>OPEN-SOURCE · MIT LICENSE · v1.0.0</span>
+          </div>
+          <h1>Turn any Android phone into a free SMS gateway.</h1>
+          <p class="hero-sub">Send OTPs, alerts, and bulk notifications through your own SIM card using a self-hosted REST API and web dashboard.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="https://github.com/SonyLucky7/opensms-bridge/releases/download/v1.0.0/OpenSMS-Bridge.apk">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12"></path>
+                <path d="m7 10 5 5 5-5"></path>
+                <path d="M5 21h14"></path>
+              </svg>
+              <span>Download APK</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/SonyLucky7/opensms-bridge" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 19c-4.5 1.5-4.5-2.5-6-3m12 6v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path>
+              </svg>
+              <span>View on GitHub</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-media">
+          <img src="./assets/hero-gateway.jpg" alt="Android smartphone running OpenSMS Bridge beside a developer laptop" width="1280" height="720" />
+          <div class="hero-caption">
+            <span class="pill-live">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              <span>APK v1.0.0 Signed</span>
+            </span>
+            <span>Android 8.0+ · Dual-SIM · 1.68 MB</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verified Technical Facts Strip (Below Hero) -->
+    <section class="spec-strip" aria-label="Technical specifications">
+      <div class="container spec-grid">
+        <div class="spec-item">
+          <span class="spec-val">0 npm deps</span>
+          <span class="spec-label">Pure Node.js 18+ server</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-val">1.68 MB APK</span>
+          <span class="spec-label">Minified native Kotlin app</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-val">2 endpoints</span>
+          <span class="spec-label">Plug into any custom backend</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-val">MIT License</span>
+          <span class="spec-label">Free for personal and commercial apps</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Live Gateway Pipeline Simulator -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <h2>Watch how an SMS flows from your code to your SIM</h2>
+          <p>Edit the sample message below and run an interactive dry-run of the exact HTTP poll and carrier acknowledgement cycle.</p>
+        </div>
+
+        <div class="sim-shell">
+          <div class="sim-controls">
+            <div class="field">
+              <label for="simPhone">Recipient Number</label>
+              <input id="simPhone" type="text" value="+919876543210" />
+            </div>
+            <div class="field">
+              <label for="simMessage">SMS Text</label>
+              <input id="simMessage" type="text" value="Your verification code is 482910." />
+            </div>
+            <div class="field">
+              <label for="simSlot">Android SIM Slot</label>
+              <select id="simSlot">
+                <option value="SIM 1: Jio 5G">SIM 1: Jio 5G</option>
+                <option value="SIM 2: Airtel">SIM 2: Airtel</option>
+                <option value="Default SIM">Default SIM</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="btnSimulate" type="button">Simulate Send</button>
+          </div>
+
+          <div class="pipeline" aria-live="polite">
+            <div class="pipe-node" id="node1">
+              <div class="pipe-step">01 · YOUR APP</div>
+              <div class="pipe-title">REST API Request</div>
+              <div class="pipe-meta">POST /api/v1/sms/send</div>
+            </div>
+            <div class="pipe-arrow" id="arrow1" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            </div>
+            <div class="pipe-node" id="node2">
+              <div class="pipe-step">02 · BRIDGE SERVER</div>
+              <div class="pipe-title">Persistent Queue</div>
+              <div class="pipe-meta">status: queued -> claimed</div>
+            </div>
+            <div class="pipe-arrow" id="arrow2" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            </div>
+            <div class="pipe-node" id="node3">
+              <div class="pipe-step">03 · ANDROID APP</div>
+              <div class="pipe-title">Foreground Service</div>
+              <div class="pipe-meta">POST /api/device/poll</div>
+            </div>
+            <div class="pipe-arrow" id="arrow3" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            </div>
+            <div class="pipe-node" id="node4">
+              <div class="pipe-step">04 · CARRIER SIM</div>
+              <div class="pipe-title">SmsManager Ack</div>
+              <div class="pipe-meta">POST /api/device/ack</div>
+            </div>
+          </div>
+
+          <div class="sim-console" id="simConsole">
+            <span class="dim">// Click "Simulate Send" above to preview the live OpenSMS Bridge request and device acknowledgement trace.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Asymmetric 5-Cell Bento Grid -->
+    <section class="section section-white" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for reliable production messaging without monthly API bills</h2>
+          <p>Every component is self-contained, auditable, and designed to run 24/7 on an ordinary Android smartphone.</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Cell 1 (2-col dark feature with real macro hardware visual) -->
+          <article class="bento-card bento-span-2 bento-dark">
+            <div class="bento-dark-copy">
+              <h3>Dual-SIM Routing &amp; Stale-Job Recovery</h3>
+              <p>Pick SIM 1, SIM 2, or Automatic right inside the Android app. Polite 3-second carrier pacing prevents spam blocks, while stale-job recovery automatically re-queues any message if the phone drops offline mid-send.</p>
+            </div>
+            <div class="bento-dark-media">
+              <img src="./assets/dualsim-hardware.jpg" alt="Android smartphone dual nano-SIM tray hardware closeup" width="960" height="540" />
+            </div>
+          </article>
+
+          <!-- Cell 2 -->
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <path d="m7 9 3 3-3 3"></path>
+                <line x1="13" y1="15" x2="17" y2="15"></line>
+              </svg>
+            </div>
+            <div>
+              <h3>Zero-Dependency Node.js Server</h3>
+              <p>Written with pure Node.js 18+ built-ins. Clone the repo and run <code class="code-chip">node src/index.js</code> in one second on Windows, Linux, Docker, Render, or Raspberry Pi.</p>
+            </div>
+          </article>
+
+          <!-- Cell 3 (emerald-tinted accent surface) -->
+          <article class="bento-card bento-tint-emerald">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M3 12h18"></path>
+                <path d="M12 3a14 14 0 0 1 0 18"></path>
+                <path d="M12 3a14 14 0 0 0 0 18"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>International E.164 &amp; Long Multipart SMS</h3>
+              <p>Supports global country codes, Unicode scripts like Telugu and Hindi, configurable default country prefix, and automatic carrier multipart splitting up to 1,600 characters.</p>
+            </div>
+          </article>
+
+          <!-- Cell 4 -->
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>SHA-256 Hashed Keys &amp; Instant Revoke</h3>
+              <p>Device pairing tokens are never stored in plaintext. Revoke a lost or spare phone from the dashboard and its next poll is rejected immediately with HTTP 401.</p>
+            </div>
+          </article>
+
+          <!-- Cell 5 (fills Row 2 Col 3 cleanly - zero empty bento slots) -->
+          <article class="bento-card bento-tint-slate">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <div>
+              <h3>Bring Your Own Backend</h3>
+              <p>Already running Next.js, Laravel, Django, or Go? Point the APK directly at your app with just two endpoints.</p>
+              <div class="bento-inline-code">
+                <span class="code-chip">/api/device/poll</span>
+                <span class="code-chip">/api/device/ack</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: REST API Playground & Code Examples (Eyebrow #2) -->
+    <section class="section" id="api">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>DEVELOPER API</span>
+          </div>
+          <h2>Drop into any project with five lines of code</h2>
+          <p>Authenticate with <code class="code-chip">x-api-key</code> or <code class="code-chip">Authorization: Bearer</code>. Multiple websites and services can share one paired Android phone.</p>
+        </div>
+
+        <div class="api-layout">
+          <div class="code-window">
+            <div class="code-bar">
+              <div class="code-tabs" role="tablist" aria-label="Code examples">
+                <button class="code-tab active" data-lang="curl" role="tab" aria-selected="true">cURL</button>
+                <button class="code-tab" data-lang="js" role="tab" aria-selected="false">Node / Next.js</button>
+                <button class="code-tab" data-lang="python" role="tab" aria-selected="false">Python</button>
+                <button class="code-tab" data-lang="php" role="tab" aria-selected="false">PHP</button>
+                <button class="code-tab" data-lang="protocol" role="tab" aria-selected="false">Custom Backend</button>
+              </div>
+              <button class="copy-btn" id="copyCodeBtn" type="button">Copy</button>
+            </div>
+            <pre><code id="apiCodeBlock"></code></pre>
+          </div>
+
+          <div class="endpoint-panel">
+            <div class="endpoint-panel-head">Core HTTP Endpoints</div>
+            <div class="endpoint-row">
+              <div class="ep-line">
+                <span class="method method-post">POST</span>
+                <span>/api/v1/sms/send</span>
+              </div>
+              <p class="ep-desc">Queue a single SMS with optional tag and per-message webhook URL.</p>
+            </div>
+            <div class="endpoint-row">
+              <div class="ep-line">
+                <span class="method method-post">POST</span>
+                <span>/api/v1/sms/bulk</span>
+              </div>
+              <p class="ep-desc">Queue up to 500 deduplicated recipients in one request.</p>
+            </div>
+            <div class="endpoint-row">
+              <div class="ep-line">
+                <span class="method method-get">GET</span>
+                <span>/api/v1/sms/status/:id</span>
+              </div>
+              <p class="ep-desc">Inspect live delivery state (queued, claimed, sent, failed) and SIM label.</p>
+            </div>
+            <div class="endpoint-row">
+              <div class="ep-line">
+                <span class="method method-get">GET</span>
+                <span>/api/v1/devices</span>
+              </div>
+              <p class="ep-desc">Monitor online status, phone model, active SIM, and battery percentage.</p>
+            </div>
+            <div class="endpoint-row">
+              <div class="ep-line">
+                <span class="method method-post">POST</span>
+                <span>/api/device/poll &amp; /ack</span>
+              </div>
+              <p class="ep-desc">Android bridge heartbeat, job claim, and carrier delivery confirmation.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: 2-Minute Deployment & Android Pairing -->
+    <section class="section section-white" id="deploy">
+      <div class="container">
+        <div class="section-head">
+          <h2>Self-host in two minutes</h2>
+          <p>Run the gateway server on your own machine, Docker host, or free cloud tier, then pair any Android 8+ phone.</p>
+        </div>
+
+        <div class="deploy-grid">
+          <div class="deploy-card">
+            <h3>1. Start the Gateway Server</h3>
+            <p>Auto-generates a secure Admin Password and API Key on first boot and opens the Web Dashboard on port 3000.</p>
+
+            <div class="deploy-tabs" role="tablist" aria-label="Deployment methods">
+              <button class="deploy-tab active" data-deploy="node" type="button">Node.js</button>
+              <button class="deploy-tab" data-deploy="docker" type="button">Docker</button>
+              <button class="deploy-tab" data-deploy="render" type="button">Render / Cloud</button>
+            </div>
+
+            <div class="cmd-box">
+              <button class="copy-btn" id="copyDeployBtn" type="button">Copy</button>
+              <pre id="deployCmdBlock"></pre>
+            </div>
+          </div>
+
+          <div class="deploy-card">
+            <h3>2. Pair Your Android Phone</h3>
+            <p>Install the signed APK once; the foreground service restarts automatically after phone reboots.</p>
+
+            <ol class="step-list">
+              <li>
+                <span class="step-num">1</span>
+                <span>Download and install <strong>OpenSMS-Bridge.apk</strong> (v1.0.0) on any Android 8.0+ device with an active SIM card.</span>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <span>Open your server's Web Dashboard, switch to <strong>Android Devices</strong>, and click <strong>Generate Pairing Key</strong>.</span>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <span>Inside the app, grant <strong>SMS &amp; Phone</strong> permissions and tap <strong>Keep Alive Mode</strong> so Android does not sleep the bridge.</span>
+              </li>
+              <li>
+                <span class="step-num">4</span>
+                <span>Enter your Server Base URL (HTTPS or local Wi-Fi IP), paste the pairing key, select <strong>SIM 1 or SIM 2</strong>, and tap <strong>Start SMS Bridge</strong>.</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Developer FAQ -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <h2>Frequently asked questions</h2>
+          <p>Practical answers about carrier behavior, network access, security, and licensing.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Does this work over Wi-Fi and mobile data?</summary>
+            <p>Yes. If your server is hosted online over HTTPS (such as Render, Railway, or a VPS), the Android phone connects from anywhere over mobile data or Wi-Fi. For office or home LAN setups, the app also supports local <code class="code-chip">http://192.168.x.x:3000</code> URLs.</p>
+          </details>
+
+          <details class="faq-item" open>
+            <summary>How much does sending SMS cost?</summary>
+            <p>OpenSMS Bridge itself is 100% free and open-source under MIT. Messages are sent through your existing mobile carrier SIM plan (for example, the daily SMS quota already included in most prepaid or postpaid plans).</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Can multiple websites or apps share one Android phone?</summary>
+            <p>Yes. Host the OpenSMS Bridge server once, pair your Android phone once, and call <code class="code-chip">POST /api/v1/sms/send</code> from as many websites, cron jobs, or backend apps as you need.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Can I use it directly inside Next.js, Laravel, or Django without the Node server?</summary>
+            <p>Yes. Implement <code class="code-chip">POST /api/device/poll</code> and <code class="code-chip">POST /api/device/ack</code> in your own backend using the protocol spec in the API section above, then point the Android APK to your domain.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Does Android kill the app in the background?</summary>
+            <p>The app runs as a persistent Android Foreground Service with a low-priority status notification, boot auto-start receiver, and a one-tap Keep Alive Mode button to whitelist battery optimization.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Is it safe for commercial or client projects?</summary>
+            <p>Yes. It is released under the permissive MIT License with full source code and reproducible GitHub Actions builds. Always follow your mobile carrier's fair-use SMS limits and local telecom regulations.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">
+        <strong>OpenSMS Bridge</strong> · Open-source Android SIM SMS Gateway · MIT License
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/SonyLucky7/opensms-bridge" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://github.com/SonyLucky7/opensms-bridge/releases/tag/v1.0.0" target="_blank" rel="noopener">Release v1.0.0</a>
+        <a href="https://github.com/SonyLucky7/opensms-bridge/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
