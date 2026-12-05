@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.OpenSmsBridge" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/osb_primary</item>
+        <item name="colorPrimaryVariant">@color/osb_primary_dark</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSecondary">@color/osb_accent</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="android:statusBarColor">@color/osb_primary</item>
+        <item name="android:windowBackground">@color/osb_surface</item>
+    </style>
+</resources>

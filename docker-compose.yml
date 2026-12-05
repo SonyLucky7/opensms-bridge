@@ -1,0 +1,21 @@
+services:
+  opensms-bridge:
+    build: .
+    container_name: opensms-bridge
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - HOST=0.0.0.0
+      - DATA_DIR=/data
+      # Set your own strong password & API key (or leave blank to auto-generate on first boot)
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - API_KEY=${API_KEY:-}
+      - DEFAULT_COUNTRY_CODE=${DEFAULT_COUNTRY_CODE:-}
+      - WEBHOOK_URL=${WEBHOOK_URL:-}
+    volumes:
+      - opensms_data:/data
+
+volumes:
+  opensms_data:

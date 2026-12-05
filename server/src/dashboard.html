@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenSMS Bridge — Self-Hosted Android SMS Gateway</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --navy: #0f172a;
+      --navy-soft: #1e293b;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--green); display: grid; place-items: center;
+      font-weight: 800; font-size: 16px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand small { display: block; font-size: 11.5px; color: #94a3b8; }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 18px 48px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 { font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .stat .label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat .val { font-size: 26px; font-weight: 800; margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: var(--navy-soft); }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; font-family: inherit;
+      margin-bottom: 12px; background: #fff; color: var(--text);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    input:focus, textarea:focus { outline: 2px solid #94a3b8; border-color: var(--navy); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 16px; border-radius: 10px; border: 1px solid transparent;
+      font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border); }
+    .btn-danger { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .badge-online, .badge-sent { background: var(--green-soft); color: var(--green); }
+    .badge-offline, .badge-failed { background: var(--red-soft); color: var(--red); }
+    .badge-queued, .badge-claimed { background: var(--amber-soft); color: var(--amber); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; font-weight: 600; font-size: 13.5px; cursor: pointer; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+    pre {
+      background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 10px;
+      overflow-x: auto; font-size: 12.5px; line-height: 1.55; margin-top: 8px;
+    }
+    .key-box {
+      background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 12px;
+      padding: 14px; margin-top: 12px;
+    }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .hidden { display: none !important; }
+    .login-wrap { max-width: 420px; margin: 72px auto; }
+    .alert { padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; }
+    .alert-ok { background: var(--green-soft); color: var(--green); border: 1px solid #a7f3d0; }
+    .alert-err { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+    .device-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">SMS</div>
+      <div>
+        <h1>OpenSMS Bridge</h1>
+        <small>Free Self-Hosted Android SIM SMS Gateway</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-outline btn-sm" id="apkLink" href="__APK_DOWNLOAD_URL__" target="_blank" rel="noopener">Download Android APK</a>
+      <button class="btn btn-danger btn-sm hidden" id="btnLogout" onclick="logout()">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- Login View -->
+  <div id="loginView" class="container login-wrap">
+    <div class="card">
+      <h2>Admin Sign In</h2>
+      <p class="muted" style="margin-bottom: 14px;">Enter your <span class="mono">ADMIN_PASSWORD</span> (printed in the server terminal on first run).</p>
+      <div id="loginAlert" class="alert alert-err hidden"></div>
+      <form onsubmit="login(event)">
+        <label for="adminPass">Admin Password</label>
+        <input id="adminPass" type="password" placeholder="Enter admin password" required autofocus />
+        <button class="btn btn-navy" style="width:100%" type="submit">Unlock Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <main id="appView" class="container hidden">
+    <div class="grid-stats">
+      <div class="stat">
+        <div class="label">Online Phones</div>
+        <div class="val" id="stOnline" style="color: var(--green)">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Queued</div>
+        <div class="val" id="stQueued" style="color: var(--amber)">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Sent</div>
+        <div class="val" id="stSent" style="color: var(--green)">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Failed</div>
+        <div class="val" id="stFailed" style="color: var(--red)">0</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('send', this)">Send SMS &amp; Queue</button>
+      <button class="tab-btn" onclick="switchTab('devices', this)">Android Devices</button>
+      <button class="tab-btn" onclick="switchTab('api', this)">REST API &amp; Keys</button>
+    </div>
+
+    <!-- Tab 1: Send & Queue -->
+    <section id="tab-send">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Send SMS</h2>
+          <div id="sendAlert" class="alert hidden"></div>
+          <form onsubmit="sendSms(event)">
+            <label for="smsPhones">Recipient Phone(s) — one per line or comma-separated</label>
+            <textarea id="smsPhones" style="min-height:66px" placeholder="+919876543210&#10;+14155551234" required></textarea>
+            <label for="smsBody">Message <span class="muted" id="charCount">(0 chars · 1 SMS)</span></label>
+            <textarea id="smsBody" placeholder="Type your SMS message here..." oninput="updateCharCount()" required></textarea>
+            <label for="smsTag">Tag (optional)</label>
+            <input id="smsTag" type="text" value="dashboard" placeholder="otp / alert / reminder" />
+            <button class="btn btn-primary" type="submit" id="btnSend">Queue SMS to Android Phone</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Connected Gateway Status <button class="btn btn-outline btn-sm" onclick="refresh()">Refresh</button></h2>
+          <div id="quickDevices"></div>
+          <p class="muted" style="margin-top: 10px;">Messages queued here are picked up within seconds by your paired Android phone and sent directly through its SIM plan.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recent SMS Activity</h2>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Phone</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Device / SIM</th>
+                <th>Time</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="msgTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Android Devices -->
+    <section id="tab-devices" class="hidden">
+      <div class="card">
+        <h2>Pair New Android Phone</h2>
+        <p class="muted" style="margin-bottom:12px;">Install the <strong>OpenSMS Bridge</strong> APK on any Android 8+ phone, paste the Server URL (<span class="mono" id="serverUrlDisplay"></span>) and the generated Pairing Key, select SIM 1 or SIM 2, and tap Start.</p>
+        <div class="row">
+          <input id="newDeviceName" type="text" placeholder="e.g. Office Dual-SIM Phone" style="max-width:340px; margin-bottom:0" />
+          <button class="btn btn-primary" onclick="createDevice()">Generate Pairing Key</button>
+        </div>
+        <div id="newKeyBox" class="key-box hidden">
+          <div style="font-weight:700; color:#065f46; margin-bottom:6px;">Copy this Pairing Key now (shown once):</div>
+          <div class="row">
+            <code class="mono" id="newKeyText" style="word-break:break-all; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #a7f3d0;"></code>
+            <button class="btn btn-navy btn-sm" onclick="copyText(document.getElementById('newKeyText').textContent)">Copy Key</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Active Paired Devices</h2>
+        <div id="deviceList"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: REST API -->
+    <section id="tab-api" class="hidden">
+      <div class="card">
+        <h2>Your REST API Key</h2>
+        <p class="muted" style="margin-bottom:10px;">Use this key in your backend (Node.js, Python, PHP, Next.js, n8n, Zapier) to send SMS programmatically.</p>
+        <div class="row">
+          <input id="apiKeyInput" type="password" class="mono" readonly style="max-width:440px; margin-bottom:0" />
+          <button class="btn btn-outline btn-sm" onclick="toggleApiKey()">Show / Hide</button>
+          <button class="btn btn-navy btn-sm" onclick="copyText(currentApiKey)">Copy</button>
+          <button class="btn btn-danger btn-sm" onclick="rotateApiKey()">Rotate Key</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Quick Copy Code Snippets</h2>
+        <p class="muted"><strong>cURL — Send Single SMS</strong></p>
+        <pre id="snippetCurl"></pre>
+        <p class="muted" style="margin-top:14px"><strong>JavaScript / Node.js (fetch)</strong></p>
+        <pre id="snippetJs"></pre>
+        <p class="muted" style="margin-top:14px"><strong>Python (requests)</strong></p>
+        <pre id="snippetPy"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentApiKey = '';
+    let pollTimer = null;
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function updateCharCount() {
+      const len = document.getElementById('smsBody').value.length;
+      const parts = Math.max(1, Math.ceil(len / 160));
+      document.getElementById('charCount').textContent = `(${len} chars · ${parts} SMS)`;
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['send', 'devices', 'api'].forEach((t) => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+    }
+
+    async function login(e) {
+      e.preventDefault();
+      const alertEl = document.getElementById('loginAlert');
+      alertEl.classList.add('hidden');
+      const password = document.getElementById('adminPass').value;
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alertEl.textContent = data.message || 'Login failed';
+        alertEl.classList.remove('hidden');
+        return;
+      }
+      document.getElementById('adminPass').value = '';
+      await bootAuthenticated();
+    }
+
+    async function logout() {
+      await fetch('/api/admin/logout', { method: 'POST' });
+      if (pollTimer) clearInterval(pollTimer);
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('btnLogout').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    async function bootAuthenticated() {
+      const ok = await refresh();
+      if (!ok) return;
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('btnLogout').classList.remove('hidden');
+      document.getElementById('serverUrlDisplay').textContent = window.location.origin;
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(refresh, 5000);
+    }
+
+    async function refresh() {
+      const res = await fetch('/api/admin/overview');
+      if (res.status === 401) {
+        document.getElementById('loginView').classList.remove('hidden');
+        document.getElementById('appView').classList.add('hidden');
+        return false;
+      }
+      const data = await res.json();
+      if (!data.ok) return false;
+
+      document.getElementById('stOnline').textContent = data.stats.onlineDevices;
+      document.getElementById('stQueued').textContent = data.stats.queued + data.stats.claimed;
+      document.getElementById('stSent').textContent = data.stats.sent;
+      document.getElementById('stFailed').textContent = data.stats.failed;
+
+      currentApiKey = data.apiKey;
+      document.getElementById('apiKeyInput').value = currentApiKey;
+      renderSnippets();
+      renderDevices(data.devices);
+      renderMessages(data.messages);
+      return true;
+    }
+
+    function renderDevices(devices) {
+      const quickEl = document.getElementById('quickDevices');
+      const fullEl = document.getElementById('deviceList');
+      if (!devices.length) {
+        const empty = '<p class="muted">No Android device paired yet. Open the <strong>Android Devices</strong> tab to generate a Pairing Key.</p>';
+        quickEl.innerHTML = empty;
+        fullEl.innerHTML = empty;
+        return;
+      }
+      quickEl.innerHTML = devices.map((d) => `
+        <div class="device-item">
+          <div>
+            <strong>${esc(d.name)}</strong>
+            <div class="muted">${esc(d.deviceModel || 'Waiting for first heartbeat')} ${d.simInfo ? '· ' + esc(d.simInfo) : ''} ${d.batteryPct != null ? '· 🔋 ' + d.batteryPct + '%' : ''}</div>
+          </div>
+          <span class="badge ${d.online ? 'badge-online' : 'badge-offline'}">${d.online ? 'ONLINE' : 'OFFLINE'}</span>
+        </div>
+      `).join('');
+
+      fullEl.innerHTML = devices.map((d) => `
+        <div class="device-item">
+          <div>
+            <strong>${esc(d.name)}</strong> <span class="badge ${d.online ? 'badge-online' : 'badge-offline'}">${d.online ? 'ONLINE' : 'OFFLINE'}</span>
+            <div class="muted mono" style="margin-top:4px">Key: ${esc(d.tokenPrefix)} · Sent: ${d.sentCount} · Failed: ${d.failedCount}</div>
+            <div class="muted">${esc(d.deviceModel || 'Not connected yet')} ${d.simInfo ? '· ' + esc(d.simInfo) : ''} ${d.lastSeenAt ? '· Last seen: ' + new Date(d.lastSeenAt).toLocaleTimeString() : ''}</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="revokeDevice(${d.id})">Revoke Key</button>
+        </div>
+      `).join('');
+    }
+
+    function renderMessages(messages) {
+      const tbody = document.getElementById('msgTableBody');
+      if (!messages.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="muted">No SMS messages yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = messages.map((m) => `
+        <tr>
+          <td class="mono">#${m.id}</td>
+          <td class="mono">${esc(m.phone)}</td>
+          <td>${esc(m.message)}${m.errorDetail ? `<div style="color:var(--red);font-size:12px;margin-top:3px">${esc(m.errorDetail)}</div>` : ''}</td>
+          <td><span class="badge badge-${esc(m.status)}">${esc(m.status)}</span></td>
+          <td class="muted">${esc(m.deviceName || '—')}${m.simLabel ? '<br>' + esc(m.simLabel) : ''}</td>
+          <td class="muted">${new Date(m.completedAt || m.createdAt).toLocaleString()}</td>
+          <td>${m.status === 'failed' ? `<button class="btn btn-outline btn-sm" onclick="retryJob(${m.id})">Retry</button>` : ''}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function sendSms(e) {
+      e.preventDefault();
+      const alertEl = document.getElementById('sendAlert');
+      alertEl.className = 'alert hidden';
+      const rawPhones = document.getElementById('smsPhones').value
+        .split(/[\n,;]+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      const message = document.getElementById('smsBody').value.trim();
+      const tag = document.getElementById('smsTag').value.trim() || 'dashboard';
+
+      const endpoint = rawPhones.length > 1 ? '/api/v1/sms/bulk' : '/api/v1/sms/send';
+      const payload = rawPhones.length > 1
+        ? { recipients: rawPhones, message, tag }
+        : { to: rawPhones[0], message, tag };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alertEl.className = 'alert alert-err';
+        alertEl.textContent = data.message || 'Failed to queue SMS';
+        return;
+      }
+      alertEl.className = 'alert alert-ok';
+      alertEl.textContent = rawPhones.length > 1
+        ? `Queued ${data.queued} SMS messages to your Android phone.`
+        : `Queued SMS #${data.job.id} to ${data.job.phone}.`;
+      document.getElementById('smsBody').value = '';
+      updateCharCount();
+      refresh();
+    }
+
+    async function createDevice() {
+      const name = document.getElementById('newDeviceName').value.trim() || 'Android SMS Phone';
+      const res = await fetch('/api/admin/devices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        document.getElementById('newDeviceName').value = '';
+        document.getElementById('newKeyText').textContent = data.pairingKey;
+        document.getElementById('newKeyBox').classList.remove('hidden');
+        refresh();
+      }
+    }
+
+    async function revokeDevice(id) {
+      await fetch('/api/admin/devices/' + id, { method: 'DELETE' });
+      refresh();
+    }
+
+    async function retryJob(id) {
+      await fetch('/api/admin/messages/' + id + '/retry', { method: 'POST' });
+      refresh();
+    }
+
+    function toggleApiKey() {
+      const inp = document.getElementById('apiKeyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    async function rotateApiKey() {
+      const res = await fetch('/api/admin/api-key/rotate', { method: 'POST' });
+      const data = await res.json();
+      if (data.ok) {
+        currentApiKey = data.apiKey;
+        document.getElementById('apiKeyInput').value = currentApiKey;
+        document.getElementById('apiKeyInput').type = 'text';
+        renderSnippets();
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text);
+    }
+
+    function renderSnippets() {
+      const origin = window.location.origin;
+      const shownKey = document.getElementById('apiKeyInput').type === 'text' ? currentApiKey : 'YOUR_API_KEY';
+      document.getElementById('snippetCurl').textContent =
+`curl -X POST "${origin}/api/v1/sms/send" \\
+  -H "Content-Type: application/json" \\
+  -H "x-api-key: ${shownKey}" \\
+  -d '{"to":"+919876543210","message":"Hello from OpenSMS Bridge!","tag":"otp"}'`;
+
+      document.getElementById('snippetJs').textContent =
+`const res = await fetch("${origin}/api/v1/sms/send", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "x-api-key": "${shownKey}",
+  },
+  body: JSON.stringify({
+    to: "+919876543210",
+    message: "Your verification code is 482910",
+    tag: "otp",
+  }),
+});
+console.log(await res.json());`;
+
+      document.getElementById('snippetPy').textContent =
+`import requests
+
+r = requests.post(
+    "${origin}/api/v1/sms/send",
+    headers={"x-api-key": "${shownKey}"},
+    json={"to": "+919876543210", "message": "Order confirmed!", "tag": "alert"},
+)
+print(r.json())`;
+    }
+
+    // Attempt auto-boot if already logged in via session cookie
+    bootAuthenticated();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: opensms-bridge
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: API_KEY
+        generateValue: true
+      - key: DATA_DIR
+        value: /tmp/opensms-data

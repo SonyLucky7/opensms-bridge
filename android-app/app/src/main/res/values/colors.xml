@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="osb_primary">#0F172A</color>
+    <color name="osb_primary_dark">#020617</color>
+    <color name="osb_accent">#059669</color>
+    <color name="osb_accent_bg">#ECFDF5</color>
+    <color name="osb_danger">#DC2626</color>
+    <color name="osb_danger_bg">#FEF2F2</color>
+    <color name="osb_surface">#F4F6F9</color>
+    <color name="osb_card">#FFFFFF</color>
+    <color name="osb_border">#E2E8F0</color>
+    <color name="osb_text_primary">#0F172A</color>
+    <color name="osb_text_muted">#64748B</color>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Clean Speech Bubble -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,30h52c4.4,0 8,3.6 8,8v28c0,4.4 -3.6,8 -8,8H46l-13,10V74h-5c-4.4,0 -8,-3.6 -8,-8V38c0,-4.4 3.6,-8 8,-8z" />
+    <!-- Emerald Send Paper-Plane Arrow -->
+    <path
+        android:fillColor="#059669"
+        android:pathData="M39,61 L71,52 L39,43 L44,50.5 L57,52 L44,53.5 Z" />
+</vector>

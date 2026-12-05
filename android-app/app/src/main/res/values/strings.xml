@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenSMS Bridge</string>
+    <string name="server_url_hint">https://sms.example.com</string>
+</resources>
