@@ -4,6 +4,9 @@
 
 No Twilio fees, no third-party SMS clouds, no DLT middlemen for personal/internal notifications, and zero external npm dependencies. Send OTPs, alerts, appointment reminders, and bulk messages directly through your own Android SIM card plan.
 
+**[Live Website & Interactive Preview](https://opensms-bridge.sonylucky46hac.workers.dev/)** · **[Download APK v1.0.0](https://github.com/SonyLucky7/opensms-bridge/releases/download/v1.0.0/OpenSMS-Bridge.apk)**
+
+[![Live Demo](https://img.shields.io/badge/Live%20Preview-opensms--bridge-059669.svg)](https://opensms-bridge.sonylucky46hac.workers.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-059669.svg)](LICENSE)
 [![Android 8+](https://img.shields.io/badge/Android-8.0%2B-0f172a.svg)](android-app)
 [![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B%20(Zero%20Deps)-059669.svg)](server)
